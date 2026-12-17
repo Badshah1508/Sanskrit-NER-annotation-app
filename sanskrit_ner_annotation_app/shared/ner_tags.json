@@ -1,0 +1,82 @@
+[
+  {
+    "tag": "PER",
+    "name": "Person",
+    "description": "Names of individuals, politicians, authors, deities, historical figures",
+    "color": "#1d4ed8",
+    "bg": "#dbeafe",
+    "border": "#93c5fd"
+  },
+  {
+    "tag": "ORG",
+    "name": "Organization",
+    "description": "Institutions, companies, ministries, committees, universities, parties",
+    "color": "#047857",
+    "bg": "#d1fae5",
+    "border": "#6ee7b7"
+  },
+  {
+    "tag": "LOC",
+    "name": "Location",
+    "description": "Non-GPE geographical locations (rivers, mountains, regions, landmarks)",
+    "color": "#15803d",
+    "bg": "#dcfce7",
+    "border": "#86efac"
+  },
+  {
+    "tag": "GPE",
+    "name": "Geopolitical Entity",
+    "description": "Countries, states, cities, districts, capitals",
+    "color": "#0369a1",
+    "bg": "#e0f2fe",
+    "border": "#7dd3fc"
+  },
+  {
+    "tag": "DATE",
+    "name": "Date",
+    "description": "Calendar dates, years, months, days, eras, tithis",
+    "color": "#b45309",
+    "bg": "#fef3c7",
+    "border": "#fcd34d"
+  },
+  {
+    "tag": "TIME",
+    "name": "Time",
+    "description": "Clock times, parts of day, durations",
+    "color": "#c2410c",
+    "bg": "#ffedd5",
+    "border": "#fdba74"
+  },
+  {
+    "tag": "EVENT",
+    "name": "Event",
+    "description": "Named events, festivals, summits, wars, conferences, sports events",
+    "color": "#6d28d9",
+    "bg": "#ede9fe",
+    "border": "#c4b5fd"
+  },
+  {
+    "tag": "MONEY",
+    "name": "Monetary Value",
+    "description": "Currency amounts, budgets, prices, financial figures",
+    "color": "#be123c",
+    "bg": "#ffe4e6",
+    "border": "#fda4af"
+  },
+  {
+    "tag": "PERCENT",
+    "name": "Percentage",
+    "description": "Percentage values and ratios",
+    "color": "#a21caf",
+    "bg": "#fae8ff",
+    "border": "#f0abfc"
+  },
+  {
+    "tag": "O",
+    "name": "Non-entity",
+    "description": "Any word or punctuation token that is not a named entity",
+    "color": "#475569",
+    "bg": "#f1f5f9",
+    "border": "#cbd5e1"
+  }
+]
