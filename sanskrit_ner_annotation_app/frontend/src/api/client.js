@@ -1,4 +1,9 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const DEFAULT_PROD_API =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
+    ? 'https://sanskrit-ner-annotation-app.onrender.com'
+    : '';
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_PROD_API).replace(/\/+$/, '');
 
 export class ApiError extends Error {
   constructor(status, message) {
