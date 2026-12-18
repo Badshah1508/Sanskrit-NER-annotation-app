@@ -2,7 +2,7 @@ services:
   - type: web
     name: sanskrit-ner-portal-api
     runtime: python
-    rootDir: backend
+    rootDir: sanskrit_ner_annotation_app/backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
