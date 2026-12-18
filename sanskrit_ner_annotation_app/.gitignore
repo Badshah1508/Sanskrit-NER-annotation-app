@@ -1,5 +1,6 @@
 .env
 frontend/.env
+bin/
 backend/.venv/
 backend/data/sanskrit_ner.db*
 backend/__pycache__/
