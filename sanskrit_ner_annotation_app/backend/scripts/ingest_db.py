@@ -21,7 +21,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from sqlalchemy import func
+from sqlalchemy import func, insert
 
 from app.auth import hash_password
 from app.database import Base, SessionLocal, engine
@@ -119,43 +119,45 @@ def ingest_database(
         db.add_all(users)
         db.commit()
 
-        # Bulk insert sentences + tokens in batches
-        batch_size = 500
+        # Bulk insert sentences + tokens in fast multi-row batches
+        batch_size = 1000
         total_tokens_inserted = 0
         for i in range(0, total_sentences, batch_size):
             chunk = records[i : i + batch_size]
-            sentence_objs: list[Sentence] = []
-            for rec in chunk:
-                s = Sentence(
-                    sentence_position=rec["sentence_position"],
-                    doc_id=rec["doc_id"],
-                    sentence_id=rec["sentence_id"],
-                    annotation_id=rec["annotation_id"],
-                    sentence_text=rec["sentence_text"],
-                    token_count=rec["token_count"],
-                    annotation_status="pending",
-                )
-                sentence_objs.append(s)
+            sentence_rows = [
+                {
+                    "sentence_position": rec["sentence_position"],
+                    "doc_id": rec["doc_id"],
+                    "sentence_id": rec["sentence_id"],
+                    "annotation_id": rec["annotation_id"],
+                    "sentence_text": rec["sentence_text"],
+                    "token_count": rec["token_count"],
+                    "annotation_status": "pending",
+                }
+                for rec in chunk
+            ]
+            inserted_ids = db.scalars(
+                insert(Sentence).values(sentence_rows).returning(Sentence.id)
+            ).all()
 
-            db.add_all(sentence_objs)
-            db.flush()  # Assign primary keys without committing yet
-
-            token_objs: list[Token] = []
-            for s_obj, rec in zip(sentence_objs, chunk):
+            token_rows: list[dict] = []
+            for s_id, rec in zip(inserted_ids, chunk):
                 for tok in rec["tokens"]:
-                    token_objs.append(
-                        Token(
-                            sentence_ref_id=s_obj.id,
-                            token_id=tok["token_id"],
-                            token=tok["token"],
-                            ner_hint=tok.get("ner_hint"),
-                            gold_ner_tag=None,
-                        )
+                    token_rows.append(
+                        {
+                            "sentence_ref_id": s_id,
+                            "token_id": tok["token_id"],
+                            "token": tok["token"],
+                            "ner_hint": tok.get("ner_hint"),
+                            "gold_ner_tag": None,
+                        }
                     )
                     total_tokens_inserted += 1
 
-            db.bulk_save_objects(token_objs)
+            for j in range(0, len(token_rows), 2000):
+                db.execute(insert(Token).values(token_rows[j : j + 2000]))
             db.commit()
+            print(f"Ingested {min(i + batch_size, total_sentences)}/{total_sentences} sentences...", flush=True)
 
         # Verification checks
         db_sentences = db.query(func.count(Sentence.id)).scalar()
